@@ -171,11 +171,11 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuY
 ### Vuelve a mandar la misma petición -> debería ACTUALIZAR, no duplicar
 POST http://localhost:3000/reviews
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTEzMzA4ODgsImV4cCI6MTc5MTMzNDQ4OH0.GTJ3a2-F9u4VEMeQdHV9GCLwLANOqUO_mK_pE6DGqoU
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc0Nzc4NzMsImV4cCI6MTc5NzQ4MTQ3M30.95_IHtnfEGC5OOcs_3jpOvqwqjIsxwXc3PqMZflTIMA
 
 {
   "teamId": 1,
-  "rating": 3,
+  "rating": 20,
   "comment": "Cambié de opinión"
 }
 
@@ -185,3 +185,11 @@ GET http://localhost:3000/reviews/team/1
 ### Eliminar tu reseña
 DELETE http://localhost:3000/reviews/1
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTEzMzA4ODgsImV4cCI6MTc5MTMzNDQ4OH0.GTJ3a2-F9u4VEMeQdHV9GCLwLANOqUO_mK_pE6DGqoU
+
+POST http://localhost:3000/reviews
+Content-Type: application/json
+{
+  "teamId": 1,
+  "rating": 20,
+  "comment": "Probando validaciones"
+}
