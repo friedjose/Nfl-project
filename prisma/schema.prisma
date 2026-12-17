@@ -22,12 +22,17 @@ model Team {
   favorites  Favorite[]
 }
 
+enum Role {
+  USER
+  ADMIN
+}
 model User {
-  id       Int      @id @default(autoincrement())
-  username String   @unique
-  password String
-  reviews  Review[]
-  favorites  Favorite[]
+  id        Int        @id @default(autoincrement())
+  username  String     @unique
+  password  String
+  role      Role       @default(USER)
+  reviews   Review[]
+  favorites Favorite[]
 }
 
 model Review {

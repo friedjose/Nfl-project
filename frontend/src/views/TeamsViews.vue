@@ -2,7 +2,7 @@
   <div class="teams-view">
     <div class="header">
       <h1 class="title">Equipos NFL</h1>
-      <button v-if="isAuthenticated()" @click="openCreateForm">+ Nuevo Equipo</button>
+      <button v-if="isAdmin()" @click="openCreateForm">  + Nuevo Equipo </button>
       <span v-else class="spacer"></span>
     </div>
 
@@ -16,7 +16,7 @@
     </div>
 
     <TeamForm
-      v-if="showForm"
+      v-if="showForm && isAdmin()"
       :team="editingTeam"
       @submit="handleFormSubmit"
       @cancel="closeForm"
@@ -33,7 +33,7 @@
     <div v-else class="grid">
       <div v-for="team in teams" :key="team.id" class="card-wrapper">
         <TeamCard :team="team" @click="openReviews(team)" />
-        <div class="card-actions" v-if="isAuthenticated()">
+        <div class="card-actions" v-if="isAdmin()">
           <button class="secondary" @click="openEditForm(team)">Editar</button>
           <button class="danger" @click="handleDelete(team.id)">Eliminar</button>
         </div>
@@ -60,7 +60,7 @@ import TeamReviews from '../components/TeamReviews.vue';
 const showReviews = ref(false);
 const reviewingTeam = ref(null);
 
-const { isAuthenticated } = useAuth();
+const { isAdmin } = useAuth();
 const router = useRouter();
 
 const teams = ref([]);
@@ -102,19 +102,15 @@ function onSearchChange() {
 }
 
 function openCreateForm() {
-  if (!isAuthenticated()) {
-    router.push('/login');
-    return;
-  }
+  if (!isAdmin()) return;
+
   editingTeam.value = null;
   showForm.value = true;
 }
 
 function openEditForm(team) {
-  if (!isAuthenticated()) {
-    router.push('/login');
-    return;
-  }
+  if (!isAdmin()) return;
+
   editingTeam.value = team;
   showForm.value = true;
 }
@@ -125,6 +121,7 @@ function closeForm() {
 }
 
 async function handleFormSubmit(data) {
+  if (!isAdmin()) return;
   try {
     if (editingTeam.value) {
       await updateTeam(editingTeam.value.id, data);
@@ -139,11 +136,10 @@ async function handleFormSubmit(data) {
 }
 
 async function handleDelete(id) {
-  if (!isAuthenticated()) {
-    router.push('/login');
-    return;
-  }
+  if (!isAdmin()) return;
+
   if (!confirm('¿Seguro que quieres eliminar este equipo?')) return;
+
   try {
     await deleteTeam(id);
     loadTeams();
