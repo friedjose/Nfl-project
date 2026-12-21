@@ -1,93 +1,178 @@
 <template>
-  <div class="reviews-panel">
-    <h2>Reseñas de {{ team.name }}</h2>
+<form
+  v-if="isAuthenticated()"
+  @submit.prevent="handleSave"
+  class="review-form"
+>
+  <label>
+    Calificación
 
-    <div class="stats-box" v-if="stats.total > 0">
-      <span class="avg">{{ stats.average.toFixed(1) }} ⭐</span>
-      <span class="count">de {{ stats.total }} {{ stats.total === 1 ? 'reseña' : 'reseñas' }}</span>
-    </div>
+    <select
+      v-model.number="rating"
+      :disabled="loading || saving"
+    >
+      <option v-for="n in 5" :key="n" :value="n">
+        {{ n }} ⭐
+      </option>
+    </select>
+  </label>
 
-    <form v-if="isAuthenticated()" @submit.prevent="handleSave" class="review-form">
-      <label>
-        Calificación
-        <select v-model.number="rating">
-          <option v-for="n in 5" :key="n" :value="n">{{ n }} ⭐</option>
-        </select>
-      </label>
-      <label>
-        Comentario (opcional)
-        <textarea v-model="comment" rows="3" placeholder="¿Qué opinas de este equipo?"></textarea>
-      </label>
-      <button type="submit">Guardar reseña</button>
-    </form>
-    <p v-else class="hint">Inicia sesión para dejar tu reseña.</p>
+  <label>
+    Comentario (opcional)
 
-    <hr />
+    <textarea
+      v-model="comment"
+      rows="3"
+      maxlength="1000"
+      placeholder="¿Qué opinas de este equipo?"
+      :disabled="loading || saving"
+    ></textarea>
+  </label>
 
-    <p v-if="loading">Cargando reseñas...</p>
-    <p v-else-if="reviews.length === 0" class="status">Todavía no hay reseñas.</p>
+  <button type="submit" :disabled="loading || saving">
+    {{ myReview ? 'Actualizar reseña' : 'Guardar reseña' }}
+  </button>
 
-    <ul v-else class="review-list">
-      <li v-for="review in reviews" :key="review.id">
-        <strong>{{ review.user.username }}</strong> — {{ review.rating }} ⭐
-        <p v-if="review.comment">{{ review.comment }}</p>
-      </li>
-    </ul>
+  <button
+    v-if="myReview"
+    type="button"
+    class="delete-review-btn"
+    :disabled="loading || saving"
+    @click="handleDelete"
+  >
+    Eliminar mi reseña
+  </button>
+</form>
 
-    <button class="close-btn" @click="$emit('close')">Cerrar</button>
-  </div>
+<p v-else class="hint">
+  Inicia sesión para dejar tu reseña.
+</p>
+
+<p v-if="errorMessage" class="error">
+  {{ errorMessage }}
+</p>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import { getTeamReviews, saveReview, getTeamStats } from '../services/reviews';
+import { ref, computed, watch } from 'vue';
+import {
+  getTeamReviews,
+  saveReview,
+  deleteReview,
+  getTeamStats,
+} from '../services/reviews';
 import { useAuth } from '../composables/useAuth';
 
 const props = defineProps({
   team: { type: Object, required: true },
 });
+
 defineEmits(['close']);
 
-const { isAuthenticated } = useAuth();
+const { isAuthenticated, getUserId, token } = useAuth();
 
 const reviews = ref([]);
 const loading = ref(false);
+const saving = ref(false);
 const rating = ref(5);
 const comment = ref('');
+const errorMessage = ref('');
 const stats = ref({ average: 0, total: 0 });
 
-async function loadReviews() {
-  loading.value = true;
-  try {
-    reviews.value = await getTeamReviews(props.team.id);
-  } catch (err) {
-    console.error(err);
-  } finally {
-    loading.value = false;
-  }
-}
+const myReview = computed(() => {
+  return reviews.value.find(
+    review => review.userId === getUserId()
+  ) ?? null;
+});
 
-async function loadStats() {
-  stats.value = await getTeamStats(props.team.id);
+let requestId = 0;
+
+async function loadTeamData() {
+  const currentRequest = ++requestId;
+  const teamId = props.team.id;
+
+  loading.value = true;
+  errorMessage.value = '';
+  reviews.value = [];
+  stats.value = { average: 0, total: 0 };
+  rating.value = 5;
+  comment.value = '';
+
+  try {
+    const [teamReviews, teamStats] = await Promise.all([
+      getTeamReviews(teamId),
+      getTeamStats(teamId),
+    ]);
+
+    if (currentRequest !== requestId) return;
+
+    reviews.value = teamReviews;
+    stats.value = teamStats;
+
+    rating.value = myReview.value?.rating ?? 5;
+    comment.value = myReview.value?.comment ?? '';
+  } catch (error) {
+    if (currentRequest === requestId) {
+      errorMessage.value = 'Error al cargar las reseñas';
+    }
+  } finally {
+    if (currentRequest === requestId) {
+      loading.value = false;
+    }
+  }
 }
 
 async function handleSave() {
+  if (saving.value || loading.value) return;
+
+  const teamId = props.team.id;
+  const currentToken = token.value;
+
+  saving.value = true;
+  errorMessage.value = '';
+
   try {
-    await saveReview(props.team.id, rating.value, comment.value);
-    comment.value = '';
-    loadReviews();
-    loadStats();
-  } catch (err) {
-    console.error(err);
+    await saveReview(teamId, rating.value, comment.value);
+
+    if (props.team.id === teamId && token.value === currentToken) {
+      await loadTeamData();
+    }
+  } catch (error) {
+    errorMessage.value = 'No se pudo guardar la reseña';
+  } finally {
+    saving.value = false;
   }
 }
 
-onMounted(() => {
-  loadReviews();
-  loadStats();
-});
-</script>
+async function handleDelete() {
+  if (!myReview.value || saving.value || loading.value) return;
+  if (!confirm('¿Quieres eliminar tu reseña?')) return;
 
+  const teamId = props.team.id;
+  const currentToken = token.value;
+
+  saving.value = true;
+  errorMessage.value = '';
+
+  try {
+    await deleteReview(myReview.value.id);
+
+    if (props.team.id === teamId && token.value === currentToken) {
+      await loadTeamData();
+    }
+  } catch (error) {
+    errorMessage.value = 'No se pudo eliminar la reseña';
+  } finally {
+    saving.value = false;
+  }
+}
+
+watch(
+  [() => props.team.id, token],
+  loadTeamData,
+  { immediate: true }
+);
+</script>
 <style scoped>
 .reviews-panel {
   background: #111117;
@@ -139,5 +224,14 @@ onMounted(() => {
   margin-top: 1rem;
   background: #1a1a22;
   color: #ccc;
+}
+.delete-review-btn {
+  background: #3a1a1a;
+  color: #ff8a8a;
+}
+
+.error {
+  color: #ff8a8a;
+  font-size: 0.85rem;
 }
 </style>

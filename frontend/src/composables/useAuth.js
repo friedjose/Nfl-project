@@ -21,17 +21,25 @@ export function useAuth() {
     return token.value ? { Authorization: `Bearer ${token.value}` } : {};
   }
 
-  function getRole() {
+  function getPayload() {
     if (!token.value) return null;
 
     try {
       const payload = token.value.split('.')[1];
       const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
 
-      return JSON.parse(atob(base64)).role ?? null;
+      return JSON.parse(atob(base64));
     } catch {
       return null;
     }
+  }
+
+  function getRole() {
+    return getPayload()?.role ?? null;
+  }
+
+  function getUserId() {
+    return getPayload()?.sub ?? null;
   }
 
   function isAdmin() {
@@ -46,5 +54,6 @@ export function useAuth() {
     authHeader,
     getRole,
     isAdmin,
+    getUserId,
   };
 }
