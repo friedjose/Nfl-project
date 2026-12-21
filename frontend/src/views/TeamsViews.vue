@@ -49,18 +49,20 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import TeamCard from '../components/TeamCard.vue';
 import TeamForm from '../components/TeamForm.vue';
 import { getTeams, createTeam, updateTeam, deleteTeam } from '../services/teams';
 import { useAuth } from '../composables/useAuth';
 import TeamReviews from '../components/TeamReviews.vue';
+import { useFavorites } from '../composables/useFavorites';
 
 const showReviews = ref(false);
 const reviewingTeam = ref(null);
 
-const { isAdmin } = useAuth();
+const { isAdmin, token } = useAuth();
+const { loadFavorites } = useFavorites();
 const router = useRouter();
 
 const teams = ref([]);
@@ -158,7 +160,10 @@ function closeReviews() {
   reviewingTeam.value = null;
 }
 
-onMounted(loadTeams);
+onMounted(loadTeams)
+watch(token, () => {
+  loadFavorites();
+}, { immediate: true });
 </script>
 
 <style scoped>

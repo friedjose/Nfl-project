@@ -4,12 +4,13 @@
       <img :src="team.image" :alt="team.name" />
       <span class="badge">{{ team.conference }}</span>
       <button
-        v-if="isAuthenticated()"
-        class="favorite-btn"
-        @click.stop="handleToggleFavorite"
-      >
-        {{ isFavorite ? '❤️' : '🤍' }}
-      </button>
+  v-if="isAuthenticated()"
+  class="favorite-btn"
+  :disabled="isLoadingFavorites || isToggling"
+  @click.stop="handleToggleFavorite"
+>
+  {{ isFavorite(team.id) ? '❤️' : '🤍' }}
+</button>
     </div>
     <h3>{{ team.name }}</h3>
     <p class="subtitle">{{ team.city }} · {{ team.conference }}</p>
@@ -17,29 +18,37 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import { toggleFavorite, getMyFavorites } from '../services/favorites';
+import { ref } from 'vue';
 import { useAuth } from '../composables/useAuth';
+import { useFavorites } from '../composables/useFavorites';
 
 const props = defineProps({
   team: { type: Object, required: true },
 });
 
 const { isAuthenticated } = useAuth();
-const isFavorite = ref(false);
 
-async function checkIfFavorite() {
-  if (!isAuthenticated()) return;
-  const favorites = await getMyFavorites();
-  isFavorite.value = favorites.some((fav) => fav.teamId === props.team.id);
-}
+const {
+  isFavorite,
+  isLoadingFavorites,
+  toggleTeamFavorite,
+} = useFavorites();
+
+const isToggling = ref(false);
 
 async function handleToggleFavorite() {
-  const res = await toggleFavorite(props.team.id);
-  isFavorite.value = res.favorited;
-}
+  if (isToggling.value) return;
 
-onMounted(checkIfFavorite);
+  isToggling.value = true;
+
+  try {
+    await toggleTeamFavorite(props.team.id);
+  } catch (error) {
+    console.error(error);
+  } finally {
+    isToggling.value = false;
+  }
+}
 </script>
 
 <style scoped>
