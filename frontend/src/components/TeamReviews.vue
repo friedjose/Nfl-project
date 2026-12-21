@@ -1,56 +1,148 @@
 <template>
-<form
-  v-if="isAuthenticated()"
-  @submit.prevent="handleSave"
-  class="review-form"
->
-  <label>
-    Calificación
+  <section class="reviews-layout">
+    <aside class="reviews-sidebar">
+      <div class="review-panel">
+        <h2>Calificaciones</h2>
 
-    <select
-      v-model.number="rating"
-      :disabled="loading || saving"
-    >
-      <option v-for="n in 5" :key="n" :value="n">
-        {{ n }} ⭐
-      </option>
-    </select>
-  </label>
+        <div class="rating-summary">
+          <strong>
+            {{ stats.total ? stats.average.toFixed(1) : '—' }}
+          </strong>
+          <span>★</span>
+        </div>
 
-  <label>
-    Comentario (opcional)
+        <p class="muted">
+          {{ stats.total }} calificaciones
+        </p>
 
-    <textarea
-      v-model="comment"
-      rows="3"
-      maxlength="1000"
-      placeholder="¿Qué opinas de este equipo?"
-      :disabled="loading || saving"
-    ></textarea>
-  </label>
+        <div class="rating-distribution">
+          <div
+            v-for="item in ratingDistribution"
+            :key="item.stars"
+            class="rating-row"
+          >
+            <span>{{ item.stars }} ★</span>
 
-  <button type="submit" :disabled="loading || saving">
-    {{ myReview ? 'Actualizar reseña' : 'Guardar reseña' }}
-  </button>
+            <div class="rating-track">
+              <div
+                class="rating-fill"
+                :style="{ width: `${item.percentage}%` }"
+              ></div>
+            </div>
 
-  <button
-    v-if="myReview"
-    type="button"
-    class="delete-review-btn"
-    :disabled="loading || saving"
-    @click="handleDelete"
-  >
-    Eliminar mi reseña
-  </button>
-</form>
+            <span>{{ item.count }}</span>
+          </div>
+        </div>
+      </div>
 
-<p v-else class="hint">
-  Inicia sesión para dejar tu reseña.
-</p>
+      <div class="review-panel">
+        <h2>Tu reseña</h2>
 
-<p v-if="errorMessage" class="error">
-  {{ errorMessage }}
-</p>
+        <form
+          v-if="isAuthenticated()"
+          class="review-form"
+          @submit.prevent="handleSave"
+        >
+          <div class="star-picker">
+            <button
+              v-for="n in 5"
+              :key="n"
+              type="button"
+              :class="{ selected: n <= rating }"
+              :aria-label="`Calificar con ${n} estrellas`"
+              :aria-pressed="rating === n"
+              :disabled="loading || saving"
+              @click="rating = n"
+            >
+              ★
+            </button>
+          </div>
+
+          <textarea
+            v-model="comment"
+            rows="5"
+            maxlength="1000"
+            placeholder="¿Qué opinas de este equipo?"
+            :disabled="loading || saving"
+          ></textarea>
+
+          <button
+            type="submit"
+            :disabled="loading || saving"
+          >
+            {{ myReview ? 'Actualizar reseña' : 'Publicar reseña' }}
+          </button>
+
+          <button
+            v-if="myReview"
+            type="button"
+            class="delete-review-btn"
+            :disabled="loading || saving"
+            @click="handleDelete"
+          >
+            Eliminar mi reseña
+          </button>
+        </form>
+
+        <p v-else class="muted">
+          <router-link to="/login">
+            Inicia sesión
+          </router-link>
+          para calificar este equipo.
+        </p>
+
+        <p v-if="errorMessage" class="error">
+          {{ errorMessage }}
+        </p>
+      </div>
+    </aside>
+
+    <section class="review-panel community">
+      <div class="community-header">
+        <h2>Reseñas de la afición</h2>
+
+        <select v-model="sortBy" aria-label="Ordenar reseñas">
+          <option value="recent">Recientes</option>
+          <option value="highest">Mejor calificadas</option>
+          <option value="critical">Más críticas</option>
+        </select>
+      </div>
+
+      <p v-if="loading" class="muted">
+        Cargando reseñas...
+      </p>
+
+      <p v-else-if="sortedReviews.length === 0" class="muted">
+        Todavía no hay reseñas para este equipo.
+      </p>
+
+      <article
+        v-for="review in sortedReviews"
+        v-else
+        :key="review.id"
+        class="review-card"
+      >
+        <div class="review-header">
+          <div>
+            <strong>{{ review.user.username }}</strong>
+
+            <span class="review-stars">
+              {{ '★'.repeat(review.rating) }}
+              {{ '☆'.repeat(5 - review.rating) }}
+            </span>
+          </div>
+
+          <span class="review-date">
+            {{ formatDate(review.createdAt) }}
+          </span>
+        </div>
+
+        <p v-if="review.comment">
+          {{ review.comment }}
+        </p>
+      </article>
+    </section>
+  </section>
 </template>
 
 <script setup>
@@ -67,7 +159,6 @@ const props = defineProps({
   team: { type: Object, required: true },
 });
 
-defineEmits(['close']);
 
 const { isAuthenticated, getUserId, token } = useAuth();
 
@@ -172,66 +263,214 @@ watch(
   loadTeamData,
   { immediate: true }
 );
+const sortBy = ref('recent');
+
+const sortedReviews = computed(() => {
+  return [...reviews.value].sort((a, b) => {
+    if (sortBy.value === 'critical') {
+      return a.rating - b.rating;
+    }
+
+    if (sortBy.value === 'highest') {
+      return b.rating - a.rating;
+    }
+
+    return new Date(b.createdAt) - new Date(a.createdAt);
+  });
+});
+
+const ratingDistribution = computed(() => {
+  return [5, 4, 3, 2, 1].map(stars => {
+    const count = reviews.value.filter(
+      review => review.rating === stars
+    ).length;
+
+    return {
+      stars,
+      count,
+      percentage: reviews.value.length
+        ? (count / reviews.value.length) * 100
+        : 0,
+    };
+  });
+});
+
+function formatDate(date) {
+  return new Date(date).toLocaleDateString('es-CO', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
 </script>
 <style scoped>
-.reviews-panel {
-  background: #111117;
-  border: 1px solid #22222c;
-  border-radius: 10px;
-  padding: 1.5rem;
-  max-width: 420px;
-  margin: 1.5rem auto;
+.reviews-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
 }
-.stats-box {
+
+.reviews-sidebar {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.review-panel {
+  padding: 24px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+
+.review-panel h2 {
+  font-size: 18px;
+  margin: 0 0 20px;
+}
+
+.rating-summary {
+  display: flex;
   align-items: center;
-  background: #1a1a22;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  margin-bottom: 1rem;
+  gap: 12px;
+  font-size: 36px;
 }
-.avg {
-  font-size: 1.5rem;
-  font-weight: 700;
+
+.rating-summary span,
+.review-stars {
+  color: #eab54b;
 }
-.count {
-  color: #8a8a95;
-  font-size: 0.85rem;
+
+.muted {
+  color: var(--text-muted);
+  font-size: 13px;
 }
+
+.rating-distribution {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.rating-row {
+  display: grid;
+  grid-template-columns: 30px 1fr 24px;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.rating-track {
+  height: 8px;
+  background: var(--background);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.rating-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+}
+
 .review-form {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  gap: 16px;
 }
-.review-list {
-  list-style: none;
-  padding: 0;
+
+.star-picker {
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  justify-content: center;
+  gap: 4px;
 }
-.review-list li {
-  border-bottom: 1px solid #22222c;
-  padding-bottom: 0.5rem;
+
+.star-picker button {
+  font-size: 28px;
+  padding: 4px;
+  background: transparent;
+  color: #55595f;
+  border: none;
 }
-.hint {
-  color: #8a8a95;
-  font-size: 0.85rem;
+
+.star-picker button.selected {
+  color: #eab54b;
 }
-.close-btn {
-  margin-top: 1rem;
-  background: #1a1a22;
-  color: #ccc;
+
+.review-form textarea {
+  width: 100%;
+  resize: vertical;
 }
+
+.community-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.community-header h2 {
+  margin: 0;
+}
+
+.community-header select {
+  font-size: 12px;
+}
+
+.review-card {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.review-card:last-child {
+  border-bottom: none;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.review-stars {
+  display: block;
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.review-date {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.review-card p {
+  color: var(--text-muted);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
 .delete-review-btn {
-  background: #3a1a1a;
-  color: #ff8a8a;
+  background: #381c1c;
+  color: #ffb4a9;
 }
 
 .error {
   color: #ff8a8a;
-  font-size: 0.85rem;
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .reviews-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .community-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
 </style>

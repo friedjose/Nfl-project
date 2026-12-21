@@ -1,52 +1,94 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  color-scheme: dark;
+
+  --background: #0f1112;
+  --surface: #1a1d1e;
+  --surface-hover: #282a2b;
+  --border: #2f3336;
+
+  --primary: #013369;
+  --accent: #a9c7ff;
+  --danger: #d50a0a;
+
+  --text: #e2e2e3;
+  --text-muted: #a0aec0;
+
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --container-width: 1280px;
+  --radius: 6px;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: #0a0a0f;
-  color: #e5e5e5;
-  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 button {
   cursor: pointer;
-  border: none;
-  border-radius: 6px;
-  padding: 0.5rem 1rem;
-  background: #ffffff;
-  color: #0a0a0f;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 0.65rem 1rem;
+  background: var(--primary);
+  color: white;
   font-weight: 600;
-  transition: opacity 0.2s;
+  transition: background 0.2s, opacity 0.2s;
 }
 
 button:hover {
-  opacity: 0.85;
+  background: #174b83;
 }
 
 button:disabled {
-  opacity: 0.3;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-input, select {
-  background: #16161d;
-  border: 1px solid #2a2a35;
-  border-radius: 6px;
-  padding: 0.6rem 0.8rem;
-  color: #e5e5e5;
-  font-size: 0.95rem;
+input,
+select,
+textarea {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
 }
 
-input::placeholder {
-  color: #6b6b76;
-}
-
-input:focus, select:focus {
+input:focus,
+select:focus,
+textarea:focus {
   outline: none;
-  border-color: #4a4a5a;
+  border-color: var(--accent);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
 }
 
 a {
-  color: #8ab4ff;
+  color: var(--accent);
+  text-decoration: none;
 }

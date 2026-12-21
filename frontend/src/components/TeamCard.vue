@@ -1,26 +1,48 @@
 <template>
-  <div class="team-card">
-    <div class="image-wrapper">
-      <img :src="team.image" :alt="team.name" />
-      <span class="badge">{{ team.conference }}</span>
-      <button
-  v-if="isAuthenticated()"
-  class="favorite-btn"
-  :disabled="isLoadingFavorites || isToggling"
-  @click.stop="handleToggleFavorite"
->
-  {{ isFavorite(team.id) ? '❤️' : '🤍' }}
-</button>
-    </div>
-    <h3>{{ team.name }}</h3>
-    <p class="subtitle">{{ team.city }} · {{ team.conference }}</p>
-  </div>
+  <article class="team-card">
+    <button
+      type="button"
+      class="poster-button"
+      @click="$emit('select')"
+    >
+      <img
+        :src="team.image"
+        :alt="team.name"
+        loading="lazy"
+      />
+
+      <span class="conference">
+        {{ team.conference }}
+      </span>
+
+      <span class="team-info">
+        <span class="team-name">{{ team.name }}</span>
+        <span class="team-city">{{ team.city }}</span>
+      </span>
+    </button>
+
+    <button
+      v-if="isAuthenticated()"
+      type="button"
+      class="favorite-btn"
+      :class="{ active: isFavorite(team.id) }"
+      :disabled="isLoadingFavorites || isToggling"
+      :aria-pressed="isFavorite(team.id)"
+      :aria-label="isFavorite(team.id)
+        ? 'Quitar de favoritos'
+        : 'Agregar a favoritos'"
+      @click.stop="handleToggleFavorite"
+    >
+      {{ isFavorite(team.id) ? '♥' : '♡' }}
+    </button>
+  </article>
 </template>
 
 <script setup>
 import { ref } from 'vue';
 import { useAuth } from '../composables/useAuth';
 import { useFavorites } from '../composables/useFavorites';
+
 
 const props = defineProps({
   team: { type: Object, required: true },
@@ -35,6 +57,8 @@ const {
 } = useFavorites();
 
 const isToggling = ref(false);
+
+defineEmits(['select']);
 
 async function handleToggleFavorite() {
   if (isToggling.value) return;
@@ -53,58 +77,105 @@ async function handleToggleFavorite() {
 
 <style scoped>
 .team-card {
-  cursor: pointer;
-  background: #111117;
-  border: 1px solid #22222c;
-  border-radius: 10px;
-  padding: 1rem;
-  text-align: center;
-}
-.image-wrapper {
   position: relative;
-  width: 100%;
-  height: 160px;
-  margin-bottom: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
 }
-.image-wrapper img {
+
+.team-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
+
+.poster-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  border: none;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.poster-button img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 8px;
-  background: #1a1a22;
 }
-.badge {
+
+.poster-button::after {
+  content: '';
   position: absolute;
-  top: 8px;
-  right: 8px;
-  background: rgba(0, 0, 0, 0.7);
-  border: 1px solid #444;
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.95),
+    rgba(0, 0, 0, 0.35) 35%,
+    transparent 70%
+  );
 }
+
+.conference {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  background: rgba(25, 28, 30, 0.85);
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.team-info {
+  position: absolute;
+  bottom: 18px;
+  left: 14px;
+  right: 14px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.team-name {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.team-city {
+  font-family: var(--font-mono);
+  color: #c3c6d1;
+  font-size: 11px;
+}
+
 .favorite-btn {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  background: rgba(0, 0, 0, 0.6);
-  border: none;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  font-size: 1rem;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
   padding: 0;
-  cursor: pointer;
+  background: rgba(15, 17, 18, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: white;
+  font-size: 24px;
 }
-h3 {
-  margin: 0.25rem 0;
-  font-size: 1.05rem;
-}
-.subtitle {
-  margin: 0;
-  color: #8a8a95;
-  font-size: 0.85rem;
+
+.favorite-btn.active {
+  color: #ff5252;
 }
 </style>
