@@ -13,19 +13,24 @@ datasource db {
 }
 
 model Team {
-  id         Int      @id @default(autoincrement())
+  id         Int    @id @default(autoincrement())
   name       String
   city       String
   conference String
   image      String
-  reviews    Review[]
-  favorites  Favorite[]
+
+  reviews   Review[]
+  favorites Favorite[]
+
+  homeGames Game[] @relation("HomeGames")
+  awayGames Game[] @relation("AwayGames")
 }
 
 enum Role {
   USER
   ADMIN
 }
+
 model User {
   id        Int        @id @default(autoincrement())
   username  String     @unique
@@ -41,17 +46,17 @@ model Review {
   comment   String?
   createdAt DateTime @default(now())
 
-  team      Team     @relation(fields: [teamId], references: [id])
-  teamId    Int
+  team   Team @relation(fields: [teamId], references: [id])
+  teamId Int
 
-  user      User     @relation(fields: [userId], references: [id])
-  userId    Int
+  user   User @relation(fields: [userId], references: [id])
+  userId Int
 
   @@unique([userId, teamId])
 }
 
 model Favorite {
-  id     Int  @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
   team   Team @relation(fields: [teamId], references: [id])
   teamId Int
@@ -60,4 +65,52 @@ model Favorite {
   userId Int
 
   @@unique([userId, teamId])
+}
+
+enum SeasonType {
+  PRESEASON
+  REGULAR
+  POSTSEASON
+}
+
+enum GameStatus {
+  SCHEDULED
+  IN_PROGRESS
+  FINAL
+  POSTPONED
+  CANCELED
+}
+
+model Season {
+  year  Int    @id
+  games Game[]
+}
+
+model Game {
+  id          Int        @id @default(autoincrement())
+  externalId  String?    @unique
+  seasonType  SeasonType
+  week        Int?
+  scheduledAt DateTime?
+  status      GameStatus @default(SCHEDULED)
+  venue       String?
+
+  homeScore Int?
+  awayScore Int?
+
+  season     Season @relation(fields: [seasonYear], references: [year])
+  seasonYear Int
+
+  homeTeam   Team @relation("HomeGames", fields: [homeTeamId], references: [id])
+  homeTeamId Int
+
+  awayTeam   Team @relation("AwayGames", fields: [awayTeamId], references: [id])
+  awayTeamId Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([seasonYear, seasonType, week])
+  @@index([homeTeamId, scheduledAt])
+  @@index([awayTeamId, scheduledAt])
 }

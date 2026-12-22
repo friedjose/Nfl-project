@@ -406,3 +406,27 @@ Content-Type: application/json
   "username": "jose2",
   "password": "1234"
 }
+
+### Consultar partidos
+GET http://localhost:3000/games
+
+### Consultar temporadas disponibles
+GET http://localhost:3000/games/seasons
+
+### Partidos de una temporada
+GET http://localhost:3000/games?seasonYear=2026
+
+### Partidos de una semana
+GET http://localhost:3000/games?seasonYear=2026&seasonType=REGULAR&week=1
+
+### Últimos 5 partidos finalizados de un equipo
+GET http://localhost:3000/games?teamId=1&status=FINAL&order=desc&limit=5
+
+### Consultar próximos partidos
+GET http://localhost:3000/games?status=SCHEDULED&order=asc
+
+### Consultar partido inexistente
+GET http://localhost:3000/games/999999
+
+### Probar validación
+GET http://localhost:3000/games?week=-1
