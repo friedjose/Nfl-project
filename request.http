@@ -117,6 +117,212 @@ Content-Type: application/json
   "username": "admin",
   "password": "clave123"
 }
+###
+PATCH http://localhost:3000/teams/17
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/lv.png"
+}
+
+### New York Jets
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "New York Jets",
+  "city": "New York",
+  "conference": "AFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/nyj.png"
+}
+
+### Cleveland Browns
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "Cleveland Browns",
+  "city": "Cleveland",
+  "conference": "AFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/cle.png"
+}
+
+### Houston Texans
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "Houston Texans",
+  "city": "Houston",
+  "conference": "AFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png"
+}
+
+### Indianapolis Colts
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "Indianapolis Colts",
+  "city": "Indianapolis",
+  "conference": "AFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ind.png"
+}
+
+### Jacksonville Jaguars
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "Jacksonville Jaguars",
+  "city": "Jacksonville",
+  "conference": "AFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/jax.png"
+}
+
+### Tennessee Titans
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "Tennessee Titans",
+  "city": "Nashville",
+  "conference": "AFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ten.png"
+}
+
+### Los Angeles Chargers
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "Los Angeles Chargers",
+  "city": "Los Angeles",
+  "conference": "AFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/lac.png"
+}
+
+### New York Giants
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "New York Giants",
+  "city": "New York",
+  "conference": "NFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/nyg.png"
+}
+
+### Washington Commanders
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "Washington Commanders",
+  "city": "Washington",
+  "conference": "NFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/wsh.png"
+}
+
+### Chicago Bears
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "Chicago Bears",
+  "city": "Chicago",
+  "conference": "NFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/chi.png"
+}
+
+### Atlanta Falcons
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "Atlanta Falcons",
+  "city": "Atlanta",
+  "conference": "NFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/atl.png"
+}
+
+### Carolina Panthers
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "Carolina Panthers",
+  "city": "Charlotte",
+  "conference": "NFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/car.png"
+}
+
+### New Orleans Saints
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "New Orleans Saints",
+  "city": "New Orleans",
+  "conference": "NFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/no.png"
+}
+
+### Tampa Bay Buccaneers
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "Tampa Bay Buccaneers",
+  "city": "Tampa",
+  "conference": "NFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/tb.png"
+}
+
+### Arizona Cardinals
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "Arizona Cardinals",
+  "city": "Glendale",
+  "conference": "NFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ari.png"
+}
+
+### Los Angeles Rams
+POST http://localhost:3000/teams
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc4ODc3NDYsImV4cCI6MTc5Nzg5MTM0Nn0.sAyN3Jt1eWIcw9PA1E2L9VzALJ4LVLBlLiAbmM-7sEw
+Content-Type: application/json
+
+{
+  "name": "Los Angeles Rams",
+  "city": "Los Angeles",
+  "conference": "NFC",
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/lar.png"
+}
+
+### Verificar los 32 equipos
+GET http://localhost:3000/teams?page=1&limit=100
+
+
+
 
 ### 4. Login con contraseña incorrecta (debe dar 401 Unauthorized)
 POST http://localhost:3000/auth/login
@@ -186,10 +392,17 @@ GET http://localhost:3000/reviews/team/1
 DELETE http://localhost:3000/reviews/1
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTEzMzA4ODgsImV4cCI6MTc5MTMzNDQ4OH0.GTJ3a2-F9u4VEMeQdHV9GCLwLANOqUO_mK_pE6DGqoU
 
-POST http://localhost:3000/reviews
+
+
+### Consultar mi perfil
+GET http://localhost:3000/users/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjQsInVzZXJuYW1lIjoiam9zZTIiLCJyb2xlIjoiVVNFUiIsImlhdCI6MTc5NzkwOTg4MCwiZXhwIjoxNzk3OTEzNDgwfQ.KxU8WX1I2coteQq9zVo_xWYS0DT2WQhpHbK8zyOf1ds
+
+### 3. Login con credenciales correctas (debe devolver access_token)
+POST http://localhost:3000/auth/login
 Content-Type: application/json
+
 {
-  "teamId": 1,
-  "rating": 20,
-  "comment": "Probando validaciones"
+  "username": "jose2",
+  "password": "1234"
 }

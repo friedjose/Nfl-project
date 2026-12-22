@@ -13,6 +13,9 @@
     <router-link to="/favorites" class="login-link">
     Favoritos
     </router-link>
+    <router-link to="/profile" class="login-link">
+    Mi perfil
+    </router-link>
     </template>
       <div class="auth-actions">
         <template v-if="isAuthenticated()">
